@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REZY CLIEN</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00ffff;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #ffffff;
+            --text-secondary: #888888;
+            --red: #ff0000;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; width: 100vw; }
+
+        @keyframes rainbow {
+            0% { --primary: #ff0000; }
+            14% { --primary: #ff7f00; }
+            28% { --primary: #ffff00; }
+            42% { --primary: #00ff00; }
+            57% { --primary: #0000ff; }
+            71% { --primary: #4b0082; }
+            85% { --primary: #9400d3; }
+            100% { --primary: #ff0000; }
+        }
+        body.rainbow-active { animation: rainbow 3s linear infinite; }
+        body.rainbow-active .btn, body.rainbow-active .login-btn, body.rainbow-active .start-btn, body.rainbow-active .remove-btn { animation: rainbow 3s linear infinite; }
+        body.rainbow-active .toggle-switch.active { animation: rainbow 3s linear infinite; }
+
+        .sidebar-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 999; opacity: 0; visibility: hidden;
+            transition: all 0.4s ease;
+        }
+        .sidebar-overlay.active { opacity: 1; visibility: visible; }
+        .sidebar {
+            position: fixed; top: 0; left: -320px; width: 280px; height: 100%;
+            background: var(--card-bg); z-index: 1000; padding: 30px 20px;
+            transition: left 0.4s ease; display: flex; flex-direction: column; align-items: center;
+        }
+        .sidebar.active { left: 0; }
+        .sidebar-img-container {
+            width: 120px; height: 120px; border-radius: 15px;
+            border: 3px solid var(--primary); padding: 3px; margin-bottom: 15px;
+            box-shadow: 0 0 15px var(--primary), 0 0 30px var(--primary);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary); }
+            to { box-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary); }
+        }
+        .sidebar-img { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; }
+        .sidebar-text1 { font-size: 12px; color: var(--text-secondary); letter-spacing: 2px; margin-bottom: 5px; }
+        .sidebar-text2 { font-size: 16px; color: var(--primary); font-weight: bold; margin-bottom: 30px; }
+        .sidebar-close {
+            width: 100%; padding: 12px; background: transparent; border: 2px solid var(--primary);
+            color: var(--primary); border-radius: 10px; cursor: pointer; font-size: 14px;
+            transition: all 0.3s; margin-top: auto;
+        }
+        .sidebar-close:hover { background: var(--primary); color: var(--bg); }
+
+        .login-page {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; padding: 20px; position: relative;
+        }
+        .menu-btn {
+            position: absolute; top: 20px; left: 20px; font-size: 24px; color: var(--text);
+            cursor: pointer; z-index: 10; background: none; border: none;
+        }
+        .login-card {
+            background: var(--card-bg); border-radius: 20px; padding: 40px 30px;
+            width: 100%; max-width: 400px; text-align: center;
+            border-top: 3px solid var(--primary); box-shadow: 0 0 30px rgba(0,255,255,0.1);
+        }
+        .login-title { font-size: 32px; font-weight: bold; margin-bottom: 10px; }
+        .login-title span { color: var(--primary); font-style: italic; }
+        .login-subtitle { color: var(--text-secondary); font-size: 16px; margin-bottom: 30px; font-style: italic; }
+        .input-group {
+            position: relative; margin-bottom: 20px; text-align: left;
+        }
+        .input-group label {
+            position: absolute; top: -8px; left: 15px; background: var(--card-bg);
+            padding: 0 8px; color: var(--primary); font-size: 12px; font-weight: bold;
+        }
+        .input-group input {
+            width: 100%; padding: 15px 45px 15px 15px; background: #0a0a0a;
+            border: 2px solid var(--primary); border-radius: 10px; color: var(--text);
+            font-size: 16px; outline: none;
+        }
+        .input-group .paste-btn {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--primary); cursor: pointer;
+            font-size: 16px;
+        }
+        .login-btn, .getkey-btn {
+            width: 100%; padding: 16px; border: none; border-radius: 15px;
+            font-size: 18px; font-weight: bold; cursor: pointer; margin-bottom: 15px;
+            transition: all 0.3s; font-style: italic;
+        }
+        .login-btn { background: var(--primary); color: var(--bg); }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,255,255,0.4); }
+        .getkey-btn { background: var(--primary); color: var(--bg); }
+        .getkey-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,255,255,0.4); }
+        .divider { height: 1px; background: #333; margin: 20px 0; }
+        .social-links {
+            display: flex; justify-content: center; gap: 40px; margin-bottom: 15px;
+        }
+        .social-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .social-item i { font-size: 28px; color: var(--primary); }
+        .social-item span { font-size: 14px; color: var(--primary); font-style: italic; font-weight: bold; }
+        .powered { color: var(--primary); font-size: 13px; font-style: italic; }
+
+        .getkey-page {
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; padding: 20px; opacity: 0; transition: opacity 0.5s ease;
+        }
+        .getkey-page.active { display: flex; opacity: 1; }
+        .getkey-card {
+            background: var(--card-bg); border-radius: 20px; padding: 30px;
+            width: 100%; max-width: 400px; text-align: center;
+            border-top: 3px solid var(--primary);
+        }
+        .getkey-title { font-size: 24px; margin-bottom: 20px; }
+        .getkey-title span { color: var(--primary); }
+        .step-indicator { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+        .step-dot { width: 10px; height: 10px; border-radius: 50%; background: #333; transition: all 0.3s; }
+        .step-dot.active { background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+        .step-content { min-height: 150px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .step-text { color: var(--text); margin-bottom: 20px; font-size: 18px; font-weight: bold; }
+        .step-link {
+            display: inline-block; padding: 12px 30px; background: var(--primary); color: var(--bg);
+            text-decoration: none; border-radius: 10px; font-weight: bold; margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .step-link:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(0,255,255,0.4); }
+        .key-result {
+            background: #0a0a0a; border: 2px solid var(--primary); border-radius: 10px;
+            padding: 15px; margin: 15px 0; display: flex; align-items: center; justify-content: space-between;
+        }
+        .key-text { font-family: monospace; font-size: 18px; color: var(--primary); letter-spacing: 2px; }
+        .copy-btn { background: none; border: none; color: var(--primary); cursor: pointer; font-size: 18px; }
+        .step-nav { display: flex; gap: 10px; justify-content: center; }
+        .step-btn {
+            padding: 10px 25px; border: 2px solid var(--primary); background: transparent;
+            color: var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold;
+            transition: all 0.3s;
+        }
+        .step-btn:hover { background: var(--primary); color: var(--bg); }
+        .step-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .back-login {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: var(--primary);
+            color: var(--bg);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .back-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,255,255,0.4);
+        }
+        .exp-info { color: var(--text-secondary); font-size: 12px; margin-top: 10px; }
+
+        .menu-page {
+            display: none; flex-direction: column; height: 100vh;
+            opacity: 0; transition: opacity 0.6s ease;
+        }
+        .menu-page.active { display: flex; opacity: 1; }
+        .menu-header {
+            text-align: center; padding: 20px; font-size: 28px; font-weight: bold;
+        }
+        .menu-header span { color: var(--primary); font-style: italic; }
+        .menu-content { flex: 1; overflow-y: auto; padding: 0 20px 20px; }
+        .connection-box {
+            background: #1a2a1a; border-radius: 15px; padding: 15px 20px; margin-bottom: 20px;
+            border-left: 4px solid #00ff00;
+        }
+        .conn-title { font-weight: bold; font-size: 16px; }
+        .conn-status { color: #00ff00; font-size: 14px; }
+        .conn-detail { color: var(--text-secondary); font-size: 12px; }
+        .section-title {
+            color: var(--primary); font-size: 20px; font-style: italic; margin: 20px 0 15px;
+            font-weight: bold;
+        }
+        .feature-card {
+            background: var(--card-bg); border-radius: 15px; padding: 20px; margin-bottom: 15px;
+        }
+        .feature-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 0; border-bottom: 1px solid #333;
+        }
+        .feature-item:last-child { border-bottom: none; }
+        .feature-info h3 { font-size: 18px; margin-bottom: 3px; }
+        .feature-info p { color: var(--text-secondary); font-size: 13px; font-style: italic; }
+        .toggle-switch {
+            width: 55px; height: 30px; background: #444; border-radius: 15px;
+            position: relative; cursor: pointer; transition: all 0.3s;
+        }
+        .toggle-switch::after {
+            content: ''; position: absolute; width: 24px; height: 24px;
+            background: #888; border-radius: 50%; top: 3px; left: 3px;
+            transition: all 0.3s;
+        }
+        .toggle-switch.active { background: var(--primary); }
+        .toggle-switch.active::after { left: 28px; background: var(--bg); }
+        .start-btn, .remove-btn {
+            width: 100%; padding: 18px; border: none; border-radius: 15px;
+            font-size: 18px; font-weight: bold; cursor: pointer; margin-bottom: 15px;
+            transition: all 0.3s; font-style: italic;
+        }
+        .start-btn { background: var(--primary); color: var(--bg); }
+        .start-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,255,255,0.4); }
+        .remove-btn { background: var(--primary); color: var(--bg); }
+        .remove-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,255,255,0.4); }
+
+        .profile-page {
+            display: none; flex-direction: column; height: 100vh;
+            opacity: 0; transition: opacity 0.6s ease;
+        }
+        .profile-page.active { display: flex; opacity: 1; }
+        .profile-header { text-align: center; padding: 20px; font-size: 28px; font-weight: bold; }
+        .profile-header span { color: var(--primary); font-style: italic; }
+        .profile-content { flex: 1; overflow-y: auto; padding: 0 20px 20px; }
+        .profile-section-title { color: var(--primary); font-size: 20px; margin-bottom: 15px; font-weight: bold; }
+        .profile-card {
+            background: var(--card-bg); border-radius: 15px; padding: 20px; margin-bottom: 20px;
+        }
+        .profile-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid #333;
+        }
+        .profile-row:last-child { border-bottom: none; }
+        .profile-label { color: var(--text-secondary); font-size: 14px; }
+        .profile-value { font-weight: bold; font-size: 14px; }
+        .profile-value.exp { color: var(--primary); }
+        .copy-hwid { background: none; border: none; color: var(--primary); cursor: pointer; }
+        .specs-grid { display: grid; gap: 12px; }
+        .spec-row { display: flex; justify-content: space-between; }
+        .spec-label { color: var(--text-secondary); font-size: 14px; }
+        .spec-value { font-weight: bold; font-size: 14px; text-align: right; }
+
+        .settings-page {
+            display: none; flex-direction: column; height: 100vh;
+            opacity: 0; transition: opacity 0.6s ease;
+        }
+        .settings-page.active { display: flex; opacity: 1; }
+        .settings-header { text-align: center; padding: 20px; font-size: 28px; font-weight: bold; }
+        .settings-header span { color: var(--primary); font-style: italic; }
+        .settings-content { flex: 1; overflow-y: auto; padding: 0 20px 20px; }
+        .settings-section { margin-bottom: 30px; }
+        .settings-section-title { color: var(--primary); font-size: 18px; margin-bottom: 15px; font-weight: bold; }
+
+        .color-list { display: flex; flex-direction: column; gap: 10px; }
+        .color-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--card-bg); border-radius: 15px; padding: 15px 20px;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .color-row:hover { background: #2a2a2a; }
+        .color-row-info { display: flex; align-items: center; gap: 12px; }
+        .color-dot {
+            width: 22px; height: 22px; border-radius: 6px; border: 2px solid #444;
+            flex-shrink: 0;
+        }
+        .color-row-name { font-size: 16px; font-weight: 600; }
+        .color-row-toggle {
+            width: 55px; height: 30px; background: #444; border-radius: 15px;
+            position: relative; transition: all 0.3s; flex-shrink: 0; pointer-events: none;
+        }
+        .color-row-toggle::after {
+            content: ''; position: absolute; width: 24px; height: 24px;
+            background: #888; border-radius: 50%; top: 3px; left: 3px;
+            transition: all 0.3s;
+        }
+        .color-row-toggle.active { background: var(--primary); }
+        .color-row-toggle.active::after { left: 28px; background: var(--bg); }
+        .rainbow-dot {
+            background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3) !important;
+        }
+
+        .lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .lang-btn {
+            padding: 12px; background: var(--card-bg); border: 2px solid #333;
+            color: var(--text); border-radius: 10px; cursor: pointer; transition: all 0.3s;
+            font-size: 14px;
+        }
+        .lang-btn:hover { border-color: var(--primary); }
+        .lang-btn.selected { border-color: var(--primary); background: rgba(0,255,255,0.1); color: var(--primary); }
+
+        .bottom-nav {
+            display: flex; justify-content: space-around; align-items: center;
+            background: var(--card-bg); padding: 10px 0; border-top: 1px solid #333;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            cursor: pointer; padding: 5px 20px; transition: all 0.3s; background: none; border: none; color: var(--text-secondary);
+        }
+        .nav-item i { font-size: 22px; }
+        .nav-item span { font-size: 12px; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item:hover { color: var(--primary); }
+
+        .toast {
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--card-bg); color: var(--primary); padding: 12px 25px; border-radius: 10px;
+            border: 1px solid var(--primary); z-index: 2000; opacity: 0; transition: all 0.3s;
+            font-size: 14px;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-up { animation: fadeInUp 0.6s ease forwards; }
+
+        /* POPUP STYLES */
+        .popup-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 999; opacity: 0; visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .popup-overlay.active { opacity: 1; visibility: visible; }
+        .popup-card {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+            background: var(--card-bg); border-radius: 20px; padding: 30px;
+            width: 90%; max-width: 350px; z-index: 1000; text-align: center;
+            border: 2px solid var(--primary); opacity: 0; visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .popup-card.active { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+        .popup-title { font-size: 20px; font-weight: bold; margin-bottom: 25px; color: var(--text); }
+        .popup-btn {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            width: 100%; padding: 16px; border-radius: 12px; text-decoration: none;
+            font-size: 16px; font-weight: bold; margin-bottom: 12px; transition: all 0.3s;
+            color: #fff; border: none; cursor: pointer;
+        }
+        .popup-btn.telegram { background: #0088cc; }
+        .popup-btn.telegram:hover { background: #0099e6; transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,136,204,0.4); }
+        .popup-btn.whatsapp { background: #25d366; }
+        .popup-btn.whatsapp:hover { background: #2ee676; transform: translateY(-2px); box-shadow: 0 5px 20px rgba(37,211,102,0.4); }
+        .popup-btn i { font-size: 22px; }
+        .popup-close {
+            width: 100%; padding: 12px; background: transparent; border: 2px solid #444;
+            color: var(--text-secondary); border-radius: 10px; cursor: pointer;
+            font-size: 14px; font-weight: bold; margin-top: 10px; transition: all 0.3s;
+        }
+        .popup-close:hover { border-color: var(--primary); color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-img-container">
+            <img src="https://i.ibb.co.com/gZ7B4qtY/file-00000000a36c71fab04677794f1476a9.png" class="sidebar-img" alt="REZY">
+        </div>
+        <div class="sidebar-text1" data-key="sidebar1">@REZT CLIEN</div>
+        <div class="sidebar-text2" data-key="sidebar2">ADMIN WEB REZY</div>
+        <button class="sidebar-close" onclick="closeSidebar()" data-key="close">TUTUP</button>
+    </div>
+
+    <div class="login-page" id="loginPage">
+        <button class="menu-btn" onclick="openSidebar()"><i class="fas fa-bars"></i></button>
+        <div class="login-card fade-in-up">
+            <div class="login-title">REZY <span>CLIEN</span></div>
+            <div class="login-subtitle" data-key="loginSubtitle">Log in to start session</div>
+            <div class="input-group">
+                <label data-key="keyLabel">Key</label>
+                <input type="text" id="keyInput" placeholder="Key" data-key-placeholder="keyPlaceholder">
+                <button class="paste-btn" onclick="pasteKey()" title="Tempel"><i class="fas fa-paste"></i></button>
+            </div>
+            <button class="login-btn" onclick="login()" data-key="login">Login</button>
+            <button class="getkey-btn" onclick="showGetKey()" data-key="getKey">Get Key</button>
+            <div class="divider"></div>
+            <div class="social-links">
+                <div class="social-item" onclick="openGroupPopup()">
+                    <i class="fab fa-telegram"></i>
+                    <span>Group</span>
+                </div>
+                <div class="social-item" onclick="openChannelPopup()">
+                    <i class="fab fa-telegram"></i>
+                    <span>Channel</span>
+                </div>
+            </div>
+
+            <!-- Group Popup -->
+            <div class="popup-overlay" id="groupPopupOverlay" onclick="closeGroupPopup()"></div>
+            <div class="popup-card" id="groupPopup">
+                <div class="popup-title">Pilih Group</div>
+                <a href="https://t.me/RezyClin" class="popup-btn telegram" target="_blank">
+                    <i class="fab fa-telegram"></i> TELEGRAM
+                </a>
+                <a href="https://chat.whatsapp.com/FMSwYzZBjhB5idmWZsN6iH?s=cl&p=a&mlu=1" class="popup-btn whatsapp" target="_blank">
+                    <i class="fab fa-whatsapp"></i> WHATSAPP
+                </a>
+                <button class="popup-close" onclick="closeGroupPopup()">Batal</button>
+            </div>
+
+            <!-- Channel Popup -->
+            <div class="popup-overlay" id="channelPopupOverlay" onclick="closeChannelPopup()"></div>
+            <div class="popup-card" id="channelPopup">
+                <div class="popup-title">Pilih Channel</div>
+                <a href="https://t.me/RezyClin" class="popup-btn telegram" target="_blank">
+                    <i class="fab fa-telegram"></i> TELEGRAM
+                </a>
+                <a href="https://whatsapp.com/channel/0029Vb85JssHAdNPV7PYbp0M" class="popup-btn whatsapp" target="_blank">
+                    <i class="fab fa-whatsapp"></i> WHATSAPP
+                </a>
+                <button class="popup-close" onclick="closeChannelPopup()">Batal</button>
+            </div>
+            <div class="powered">Powered by @rezy.mc</div>
+        </div>
+    </div>
+
+    <div class="getkey-page" id="getkeyPage">
+        <div class="getkey-card">
+            <div class="getkey-title">REZY <span>GET KEY</span></div>
+            <div class="step-indicator" id="stepIndicator">
+                <div class="step-dot active"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+            <div class="step-content" id="stepContent">
+                <div class="step-text" id="stepText">Step 1: Join Telegram Channel</div>
+                <a href="https://t.me/REZY_MODS" class="step-link" id="stepLink" target="_blank" onclick="autoNextStep()">CLICK</a>
+            </div>
+            <div class="key-result" id="keyResult" style="display:none;">
+                <span class="key-text" id="generatedKey">REZY-XRBY-QIBX</span>
+                <button class="copy-btn" onclick="copyKey()" title="Copy"><i class="fas fa-copy"></i></button>
+            </div>
+            <div class="exp-info" id="expInfo" style="display:none;">Key expires in 1 day</div>
+            <div class="back-login" onclick="backToLogin()" data-key="backLogin">Back to Login</div>
+        </div>
+    </div>
+
+    <div class="menu-page" id="menuPage">
+        <div class="menu-header">REZY <span>MENU</span></div>
+        <div class="menu-content">
+            <div class="connection-box" id="connBox" style="border-left-color: #ff4444;">
+                <div class="conn-title" data-key="connection">Connection</div>
+                <div class="conn-status" id="connStatus" style="color: #ff4444;">Not Connected</div>
+                <div class="conn-detail">Requires wireless debugging or Shizuku permission</div>
+                <div class="conn-detail" id="connDetail">Tap Start to activate</div>
+            </div>
+            <div class="section-title" data-key="headshotFeatures">Headshot Features</div>
+            <div class="feature-card">
+                <div class="feature-item">
+                    <div class="feature-info">
+                        <h3>Headshot V5</h3>
+                        <p>HS Body (Extreme)</p>
+                    </div>
+                    <div class="toggle-switch" onclick="toggle(this)"></div>
+                </div>
+            </div>
+            <div class="section-title" data-key="riskFeatures">Risk Features</div>
+            <div class="feature-card">
+                <div class="feature-item">
+                    <div class="feature-info">
+                        <h3>Speed Hack</h3>
+                        <p>Player moves faster</p>
+                    </div>
+                    <div class="toggle-switch" onclick="toggle(this)"></div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-info">
+                        <h3>High Jump</h3>
+                        <p>Player has a higher jump</p>
+                    </div>
+                    <div class="toggle-switch" onclick="toggle(this)"></div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-info">
+                        <h3>High Sensitivity</h3>
+                        <p>Increases overall sensitivity (400x)</p>
+                    </div>
+                    <div class="toggle-switch" onclick="toggle(this)"></div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-info">
+                        <h3>Back Jump</h3>
+                        <p>Player with old movement</p>
+                    </div>
+                    <div class="toggle-switch" onclick="toggle(this)"></div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-info">
+                        <h3>Fast Switch Weapon</h3>
+                        <p>Quick weapon swap</p>
+                    </div>
+                    <div class="toggle-switch" onclick="toggle(this)"></div>
+                </div>
+            </div>
+            <button class="start-btn" data-key="start" onclick="showShizukuModal()">Start</button>
+            <button class="remove-btn" data-key="forceRemove">Force Remove Proxy</button>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-item active" onclick="showPage('menu')">
+                <i class="fas fa-gamepad"></i>
+                <span data-key="navProxy">Proxy</span>
+            </button>
+            <button class="nav-item" onclick="showPage('profile')">
+                <i class="fas fa-user"></i>
+                <span data-key="navProfile">Profile</span>
+            </button>
+            <button class="nav-item" onclick="showPage('settings')">
+                <i class="fas fa-cog"></i>
+                <span data-key="navSettings">Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="profile-page" id="profilePage">
+        <div class="profile-header">REZY <span>MENU</span></div>
+        <div class="profile-content">
+            <div class="profile-section-title" data-key="profile">Profile</div>
+            <div class="profile-card">
+                <div class="profile-row">
+                    <span class="profile-label" data-key="user">User:</span>
+                    <span class="profile-value" id="profileUser">Not logged in</span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label" data-key="expiry">Expiry:</span>
+                    <span class="profile-value exp" id="profileExp">N/A</span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">HWID:</span>
+                    <span class="profile-value" style="font-size:12px; font-family:monospace;">bff62af2b65c35288b3f4e03a40feb7d</span>
+                    <button class="copy-hwid" onclick="copyHWID()" title="Copy"><i class="fas fa-copy"></i></button>
+                </div>
+            </div>
+            <div class="profile-section-title" data-key="deviceSpecs">Device Specifications</div>
+            <div class="profile-card">
+                <div class="specs-grid">
+                    <div class="spec-row">
+                        <span class="spec-label">Android</span>
+                        <span class="spec-value" id="specAndroid">Detecting...</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Model</span>
+                        <span class="spec-value" id="specModel">Detecting...</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Brand</span>
+                        <span class="spec-value" id="specBrand">Detecting...</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">ABI</span>
+                        <span class="spec-value" id="specABI" style="font-size:12px;">Detecting...</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Kernel</span>
+                        <span class="spec-value" id="specKernel">Detecting...</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Display</span>
+                        <span class="spec-value" id="specDisplay">Detecting...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-item" onclick="showPage('menu')">
+                <i class="fas fa-gamepad"></i>
+                <span data-key="navProxy">Proxy</span>
+            </button>
+            <button class="nav-item active" onclick="showPage('profile')">
+                <i class="fas fa-user"></i>
+                <span data-key="navProfile">Profile</span>
+            </button>
+            <button class="nav-item" onclick="showPage('settings')">
+                <i class="fas fa-cog"></i>
+                <span data-key="navSettings">Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="settings-page" id="settingsPage">
+        <div class="settings-header">REZY <span>SETTING</span></div>
+        <div class="settings-content">
+            <div class="settings-section">
+                <div class="settings-section-title" data-key="chooseColor">PILIH WARNA</div>
+                <div class="color-list">
+                    <div class="color-row" onclick="activateColor(this, '#00ffff')">
+                        <div class="color-row-info">
+                            <div class="color-dot" style="background:#00ffff;"></div>
+                            <span class="color-row-name">Cyan</span>
+                        </div>
+                        <div class="color-row-toggle active"></div>
+                    </div>
+                    <div class="color-row" onclick="activateColor(this, '#ff0000')">
+                        <div class="color-row-info">
+                            <div class="color-dot" style="background:#ff0000;"></div>
+                            <span class="color-row-name">Red</span>
+                        </div>
+                        <div class="color-row-toggle"></div>
+                    </div>
+                    <div class="color-row" onclick="activateColor(this, '#00ff00')">
+                        <div class="color-row-info">
+                            <div class="color-dot" style="background:#00ff00;"></div>
+                            <span class="color-row-name">Green</span>
+                        </div>
+                        <div class="color-row-toggle"></div>
+                    </div>
+                    <div class="color-row" onclick="activateColor(this, '#ff00ff')">
+                        <div class="color-row-info">
+                            <div class="color-dot" style="background:#ff00ff;"></div>
+                            <span class="color-row-name">Magenta</span>
+                        </div>
+                        <div class="color-row-toggle"></div>
+                    </div>
+                    <div class="color-row" onclick="activateColor(this, '#ffff00')">
+                        <div class="color-row-info">
+                            <div class="color-dot" style="background:#ffff00;"></div>
+                            <span class="color-row-name">Yellow</span>
+                        </div>
+                        <div class="color-row-toggle"></div>
+                    </div>
+                    <div class="color-row" onclick="activateColor(this, '#ff8800')">
+                        <div class="color-row-info">
+                            <div class="color-dot" style="background:#ff8800;"></div>
+                            <span class="color-row-name">Orange</span>
+                        </div>
+                        <div class="color-row-toggle"></div>
+                    </div>
+                    <div class="color-row" onclick="activateColor(this, '#8800ff')">
+                        <div class="color-row-info">
+                            <div class="color-dot" style="background:#8800ff;"></div>
+                            <span class="color-row-name">Purple</span>
+                        </div>
+                        <div class="color-row-toggle"></div>
+                    </div>
+                    <div class="color-row" onclick="activateRainbow(this)">
+                        <div class="color-row-info">
+                            <div class="color-dot rainbow-dot"></div>
+                            <span class="color-row-name" data-key="rainbow">REMBOW</span>
+                        </div>
+                        <div class="color-row-toggle"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-section">
+                <div class="settings-section-title" data-key="chooseLanguage">PILIH BAHASA</div>
+                <div class="lang-grid">
+                    <button class="lang-btn selected" onclick="setLanguage('id', this)">Indonesia</button>
+                    <button class="lang-btn" onclick="setLanguage('en', this)">English</button>
+                    <button class="lang-btn" onclick="setLanguage('es', this)">Español</button>
+                    <button class="lang-btn" onclick="setLanguage('pt', this)">Português</button>
+                    <button class="lang-btn" onclick="setLanguage('ru', this)">Русский</button>
+                    <button class="lang-btn" onclick="setLanguage('ja', this)">日本語</button>
+                    <button class="lang-btn" onclick="setLanguage('ko', this)">한국어</button>
+                    <button class="lang-btn" onclick="setLanguage('zh', this)">中文</button>
+                    <button class="lang-btn" onclick="setLanguage('ar', this)">العربية</button>
+                    <button class="lang-btn" onclick="setLanguage('tr', this)">Türkçe</button>
+                    <button class="lang-btn" onclick="setLanguage('vi', this)">Tiếng Việt</button>
+                    <button class="lang-btn" onclick="setLanguage('th', this)">ไทย</button>
+                </div>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-item" onclick="showPage('menu')">
+                <i class="fas fa-gamepad"></i>
+                <span data-key="navProxy">Proxy</span>
+            </button>
+            <button class="nav-item" onclick="showPage('profile')">
+                <i class="fas fa-user"></i>
+                <span data-key="navProfile">Profile</span>
+            </button>
+            <button class="nav-item active" onclick="showPage('settings')">
+                <i class="fas fa-cog"></i>
+                <span data-key="navSettings">Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const translations = {
+            id: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "TUTUP",
+                loginSubtitle: "Log in to start session", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "Login", getKey: "Get Key", step1: "Langkah 1: Kunjungi link untuk melanjutkan",
+                visitLink: "Kunjungi Link", prev: "Sebelumnya", next: "Lanjut",
+                expInfo: "Key berlaku 1 hari", backLogin: "Kembali ke Login",
+                connection: "Koneksi", connected: "Terhubung",
+                headshotFeatures: "Fitur Headshot", riskFeatures: "Fitur Berisiko",
+                start: "Mulai", forceRemove: "Hapus Paksa Proxy",
+                navProxy: "Proxy", navProfile: "Profil", navSettings: "Pengaturan",
+                profile: "Profil", user: "Pengguna:", expiry: "Kadaluarsa:", deviceSpecs: "Spesifikasi Perangkat",
+                chooseColor: "PILIH WARNA", chooseLanguage: "PILIH BAHASA", rainbow: "REMBOW"
+            },
+            en: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "CLOSE",
+                loginSubtitle: "Log in to start session", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "Login", getKey: "Get Key", step1: "Step 1: Visit the link to continue",
+                visitLink: "Visit Link", prev: "Previous", next: "Next",
+                expInfo: "Key expires in 1 day", backLogin: "Back to Login",
+                connection: "Connection", connected: "Connected",
+                headshotFeatures: "Headshot Features", riskFeatures: "Risk Features",
+                start: "Start", forceRemove: "Force Remove Proxy",
+                navProxy: "Proxy", navProfile: "Profile", navSettings: "Settings",
+                profile: "Profile", user: "User:", expiry: "Expiry:", deviceSpecs: "Device Specifications",
+                chooseColor: "CHOOSE COLOR", chooseLanguage: "CHOOSE LANGUAGE", rainbow: "RAINBOW"
+            },
+            es: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "CERRAR",
+                loginSubtitle: "Inicia sesión para comenzar", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "Iniciar", getKey: "Obtener Key", step1: "Paso 1: Visita el enlace para continuar",
+                visitLink: "Visitar Enlace", prev: "Anterior", next: "Siguiente",
+                expInfo: "Key expira en 1 día", backLogin: "Volver al Login",
+                connection: "Conexión", connected: "Conectado",
+                headshotFeatures: "Características Headshot", riskFeatures: "Características de Riesgo",
+                start: "Iniciar", forceRemove: "Forzar Eliminar Proxy",
+                navProxy: "Proxy", navProfile: "Perfil", navSettings: "Ajustes",
+                profile: "Perfil", user: "Usuario:", expiry: "Expiración:", deviceSpecs: "Especificaciones del Dispositivo",
+                chooseColor: "ELEGIR COLOR", chooseLanguage: "ELEGIR IDIOMA", rainbow: "ARCOÍRIS"
+            },
+            pt: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "FECHAR",
+                loginSubtitle: "Faça login para iniciar", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "Login", getKey: "Obter Key", step1: "Passo 1: Visite o link para continuar",
+                visitLink: "Visitar Link", prev: "Anterior", next: "Próximo",
+                expInfo: "Key expira em 1 dia", backLogin: "Voltar ao Login",
+                connection: "Conexão", connected: "Conectado",
+                headshotFeatures: "Recursos Headshot", riskFeatures: "Recursos de Risco",
+                start: "Iniciar", forceRemove: "Forçar Remover Proxy",
+                navProxy: "Proxy", navProfile: "Perfil", navSettings: "Configurações",
+                profile: "Perfil", user: "Usuário:", expiry: "Expiração:", deviceSpecs: "Especificações do Dispositivo",
+                chooseColor: "ESCOLHER COR", chooseLanguage: "ESCOLHER IDIOMA", rainbow: "ARCO-ÍRIS"
+            },
+            ru: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "ЗАКРЫТЬ",
+                loginSubtitle: "Войдите, чтобы начать", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "Войти", getKey: "Получить Key", step1: "Шаг 1: Перейдите по ссылке",
+                visitLink: "Перейти", prev: "Назад", next: "Далее",
+                expInfo: "Key истекает через 1 день", backLogin: "Назад к входу",
+                connection: "Подключение", connected: "Подключено",
+                headshotFeatures: "Функции Headshot", riskFeatures: "Рискованные функции",
+                start: "Старт", forceRemove: "Принудительно удалить прокси",
+                navProxy: "Прокси", navProfile: "Профиль", navSettings: "Настройки",
+                profile: "Профиль", user: "Пользователь:", expiry: "Истекает:", deviceSpecs: "Характеристики устройства",
+                chooseColor: "ВЫБРАТЬ ЦВЕТ", chooseLanguage: "ВЫБРАТЬ ЯЗЫК", rainbow: "РАДУГА"
+            },
+            ja: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "閉じる",
+                loginSubtitle: "ログインして開始", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "ログイン", getKey: "Keyを取得", step1: "ステップ1: リンクを開いて続行",
+                visitLink: "リンクを開く", prev: "前へ", next: "次へ",
+                expInfo: "Keyは1日後に期限切れ", backLogin: "ログインに戻る",
+                connection: "接続", connected: "接続済み",
+                headshotFeatures: "ヘッドショット機能", riskFeatures: "リスク機能",
+                start: "開始", forceRemove: "プロキシを強制削除",
+                navProxy: "プロキシ", navProfile: "プロフィール", navSettings: "設定",
+                profile: "プロフィール", user: "ユーザー:", expiry: "有効期限:", deviceSpecs: "デバイス仕様",
+                chooseColor: "色を選択", chooseLanguage: "言語を選択", rainbow: "レインボー"
+            },
+            ko: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "닫기",
+                loginSubtitle: "로그인하여 시작", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "로그인", getKey: "Key 받기", step1: "1단계: 링크를 방문하여 계속",
+                visitLink: "링크 방문", prev: "이전", next: "다음",
+                expInfo: "Key는 1일 후 만료됩니다", backLogin: "로그인으로 돌아가기",
+                connection: "연결", connected: "연결됨",
+                headshotFeatures: "헤드샷 기능", riskFeatures: "위험 기능",
+                start: "시작", forceRemove: "프록시 강제 제거",
+                navProxy: "프록시", navProfile: "프로필", navSettings: "설정",
+                profile: "프로필", user: "사용자:", expiry: "만료:", deviceSpecs: "기기 사양",
+                chooseColor: "색상 선택", chooseLanguage: "언어 선택", rainbow: "무지개"
+            },
+            zh: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "关闭",
+                loginSubtitle: "登录以开始会话", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "登录", getKey: "获取Key", step1: "步骤1: 访问链接继续",
+                visitLink: "访问链接", prev: "上一步", next: "下一步",
+                expInfo: "Key将在1天后过期", backLogin: "返回登录",
+                connection: "连接", connected: "已连接",
+                headshotFeatures: "爆头功能", riskFeatures: "风险功能",
+                start: "开始", forceRemove: "强制移除代理",
+                navProxy: "代理", navProfile: "个人资料", navSettings: "设置",
+                profile: "个人资料", user: "用户:", expiry: "到期:", deviceSpecs: "设备规格",
+                chooseColor: "选择颜色", chooseLanguage: "选择语言", rainbow: "彩虹"
+            },
+            ar: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "إغلاق",
+                loginSubtitle: "تسجيل الدخول لبدء الجلسة", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "تسجيل الدخول", getKey: "الحصول على Key", step1: "الخطوة 1: زيارة الرابط للمتابعة",
+                visitLink: "زيارة الرابط", prev: "السابق", next: "التالي",
+                expInfo: "Key تنتهي بعد يوم واحد", backLogin: "العودة لتسجيل الدخول",
+                connection: "الاتصال", connected: "متصل",
+                headshotFeatures: "ميزات Headshot", riskFeatures: "ميزات الخطر",
+                start: "بدء", forceRemove: "إزالة البروكسي بالقوة",
+                navProxy: "بروكسي", navProfile: "الملف الشخصي", navSettings: "الإعدادات",
+                profile: "الملف الشخصي", user: "المستخدم:", expiry: "الانتهاء:", deviceSpecs: "مواصفات الجهاز",
+                chooseColor: "اختيار اللون", chooseLanguage: "اختيار اللغة", rainbow: "قوس قزح"
+            },
+            tr: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "KAPAT",
+                loginSubtitle: "Oturum başlatmak için giriş yap", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "Giriş", getKey: "Key Al", step1: "Adım 1: Devam etmek için bağlantıyı ziyaret edin",
+                visitLink: "Bağlantıyı Ziyaret Et", prev: "Önceki", next: "Sonraki",
+                expInfo: "Key 1 gün sonra sona erer", backLogin: "Girişe Dön",
+                connection: "Bağlantı", connected: "Bağlı",
+                headshotFeatures: "Headshot Özellikleri", riskFeatures: "Risk Özellikleri",
+                start: "Başlat", forceRemove: "Proxy'yi Zorla Kaldır",
+                navProxy: "Proxy", navProfile: "Profil", navSettings: "Ayarlar",
+                profile: "Profil", user: "Kullanıcı:", expiry: "Sona Erme:", deviceSpecs: "Cihaz Özellikleri",
+                chooseColor: "RENK SEÇ", chooseLanguage: "DİL SEÇ", rainbow: "GÖKKUŞAĞI"
+            },
+            vi: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "ĐÓNG",
+                loginSubtitle: "Đăng nhập để bắt đầu phiên", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "Đăng nhập", getKey: "Lấy Key", step1: "Bước 1: Truy cập liên kết để tiếp tục",
+                visitLink: "Truy cập Liên kết", prev: "Trước", next: "Tiếp",
+                expInfo: "Key hết hạn sau 1 ngày", backLogin: "Quay lại Đăng nhập",
+                connection: "Kết nối", connected: "Đã kết nối",
+                headshotFeatures: "Tính năng Headshot", riskFeatures: "Tính năng Rủi ro",
+                start: "Bắt đầu", forceRemove: "Buộc Xóa Proxy",
+                navProxy: "Proxy", navProfile: "Hồ sơ", navSettings: "Cài đặt",
+                profile: "Hồ sơ", user: "Người dùng:", expiry: "Hết hạn:", deviceSpecs: "Thông số Thiết bị",
+                chooseColor: "CHỌN MÀU", chooseLanguage: "CHỌN NGÔN NGỮ", rainbow: "CẦU VỒNG"
+            },
+            th: {
+                sidebar1: "@REZT CLIEN", sidebar2: "ADMIN WEB REZY", close: "ปิด",
+                loginSubtitle: "เข้าสู่ระบบเพื่อเริ่มต้น", keyLabel: "Key", keyPlaceholder: "Key",
+                login: "เข้าสู่ระบบ", getKey: "รับ Key", step1: "ขั้นตอนที่ 1: เข้าชมลิงก์เพื่อดำเนินการต่อ",
+                visitLink: "เข้าชมลิงก์", prev: "ก่อนหน้า", next: "ถัดไป",
+                expInfo: "Key หมดอายุใน 1 วัน", backLogin: "กลับไปที่เข้าสู่ระบบ",
+                connection: "การเชื่อมต่อ", connected: "เชื่อมต่อแล้ว",
+                headshotFeatures: "คุณสมบัติ Headshot", riskFeatures: "คุณสมบัติเสี่ยง",
+                start: "เริ่มต้น", forceRemove: "บังคับลบ Proxy",
+                navProxy: "Proxy", navProfile: "โปรไฟล์", navSettings: "การตั้งค่า",
+                profile: "โปรไฟล์", user: "ผู้ใช้:", expiry: "หมดอายุ:", deviceSpecs: "ข้อมูลจำเพาะอุปกรณ์",
+                chooseColor: "เลือกสี", chooseLanguage: "เลือกภาษา", rainbow: "รุ้ง"
+            }
+        };
+
+        let currentLang = 'id';
+        let currentStep = 0;
+        let isRainbow = false;
+        let userExpiry = 'N/A';
+        let userName = 'Not logged in';
+
+        const stepData = [
+            { text: "Step 1: Join Telegram Channel", link: "https://t.me/REZY_MODS" },
+            { text: "Step 2: Join WhatsApp Channel", link: "https://whatsapp.com/channel/0029Vb85JssHAdNPV7PYbp0M" },
+            { text: "Step 3: Join WhatsApp Group", link: "https://chat.whatsapp.com/FMSwYzZBjhB5idmWZsN6iH?s=cl&p=a&mlu=1" },
+            { text: "Step 4: Follow TikTok", link: "https://tiktok.com/@rezy.mc" },
+            { text: "Step 5: Join Telegram Channel", link: "https://t.me/REZY_MODS" },
+            { text: "Step 6: Your key is ready!", link: "https://t.me/REZY_MODS" }
+        ];
+
+        function detectDevice() {
+            const ua = navigator.userAgent;
+            const platform = navigator.platform;
+
+            let androidVer = 'Unknown';
+            const androidMatch = ua.match(/Android\s([\d.]+)/);
+            if (androidMatch) {
+                const ver = androidMatch[1];
+                let api = '';
+                const v = parseFloat(ver);
+                if (v >= 15) api = 'API 35';
+                else if (v >= 14) api = 'API 34';
+                else if (v >= 13) api = 'API 33';
+                else if (v >= 12) api = 'API 31-32';
+                else if (v >= 11) api = 'API 30';
+                else if (v >= 10) api = 'API 29';
+                else api = 'API < 29';
+                androidVer = 'Android ' + ver + ' (' + api + ')';
+            } else if (/iPhone|iPad|iPod/.test(ua)) {
+                const iosMatch = ua.match(/OS\s([\d_]+)/);
+                androidVer = iosMatch ? 'iOS ' + iosMatch[1].replace(/_/g, '.') : 'iOS';
+            } else if (/Windows/.test(ua)) {
+                androidVer = 'Windows';
+            } else if (/Mac/.test(platform)) {
+                androidVer = 'macOS';
+            } else if (/Linux/.test(platform)) {
+                androidVer = 'Linux';
+            }
+
+            let model = 'Unknown';
+            let brand = 'Unknown';
+            const modelMatch = ua.match(/\(([^)]+)\)/);
+            if (modelMatch) {
+                const deviceInfo = modelMatch[1];
+                if (deviceInfo.includes('SM-')) {
+                    brand = 'Samsung';
+                    model = deviceInfo.match(/SM-[A-Za-z0-9]+/) ? deviceInfo.match(/SM-[A-Za-z0-9]+/)[0] : 'Samsung Device';
+                } else if (deviceInfo.includes('CPH')) {
+                    brand = 'OPPO';
+                    model = deviceInfo.match(/CPH[0-9]+/) ? deviceInfo.match(/CPH[0-9]+/)[0] : 'OPPO Device';
+                } else if (deviceInfo.includes('Vivo') || deviceInfo.includes('vivo')) {
+                    brand = 'Vivo';
+                    model = deviceInfo.match(/V[0-9]+[A-Za-z]*/i) ? deviceInfo.match(/V[0-9]+[A-Za-z]*/i)[0] : 'Vivo Device';
+                } else if (deviceInfo.includes('Redmi') || deviceInfo.includes('MI')) {
+                    brand = 'Xiaomi';
+                    const m = deviceInfo.match(/(Redmi|MI)[\s]?[A-Za-z0-9]+/i);
+                    model = m ? m[0] : 'Xiaomi Device';
+                } else if (deviceInfo.includes('iPhone')) {
+                    brand = 'Apple';
+                    model = 'iPhone';
+                } else if (deviceInfo.includes('iPad')) {
+                    brand = 'Apple';
+                    model = 'iPad';
+                } else if (deviceInfo.includes('RMX')) {
+                    brand = 'Realme';
+                    model = deviceInfo.match(/RMX[0-9]+/) ? deviceInfo.match(/RMX[0-9]+/)[0] : 'Realme Device';
+                } else if (deviceInfo.includes('Infinix')) {
+                    brand = 'Infinix';
+                    model = 'Infinix Device';
+                } else if (deviceInfo.includes('TECNO')) {
+                    brand = 'TECNO';
+                    model = 'TECNO Device';
+                } else {
+                    const parts = deviceInfo.split(';').map(s => s.trim());
+                    for (let i = 0; i < parts.length; i++) {
+                        if (parts[i] && !parts[i].includes('Linux') && !parts[i].includes('Android') && !parts[i].includes('Build')) {
+                            model = parts[i];
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (brand === 'Unknown') {
+                if (ua.includes('Samsung')) brand = 'Samsung';
+                else if (ua.includes('OPPO') || ua.includes('oppo')) brand = 'OPPO';
+                else if (ua.includes('vivo') || ua.includes('Vivo')) brand = 'Vivo';
+                else if (ua.includes('Xiaomi') || ua.includes('Redmi') || ua.includes('MI')) brand = 'Xiaomi';
+                else if (ua.includes('Realme') || ua.includes('realme')) brand = 'Realme';
+                else if (ua.includes('OnePlus')) brand = 'OnePlus';
+                else if (ua.includes('Google')) brand = 'Google';
+                else if (ua.includes('Sony')) brand = 'Sony';
+                else if (ua.includes('Huawei')) brand = 'Huawei';
+                else if (ua.includes('Nokia')) brand = 'Nokia';
+                else if (ua.includes('Apple') || ua.includes('iPhone') || ua.includes('iPad')) brand = 'Apple';
+            }
+
+            let abi = 'Unknown';
+            if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+                navigator.userAgentData.getHighEntropyValues(['architecture', 'platformVersion']).then(function(data) {
+                    if (data.architecture) {
+                        abi = data.architecture;
+                        document.getElementById('specABI').textContent = abi;
+                    }
+                }).catch(function() {});
+            }
+            if (abi === 'Unknown') {
+                if (/arm64|aarch64/.test(ua)) abi = 'arm64-v8a';
+                else if (/arm/.test(ua)) abi = 'armeabi-v7a, armeabi';
+                else if (/x86_64/.test(ua)) abi = 'x86_64';
+                else if (/x86/.test(ua)) abi = 'x86';
+                else abi = 'arm64-v8a, armeabi-v7a, armeabi';
+            }
+
+            const width = window.screen.width;
+            const height = window.screen.height;
+            const ratio = window.devicePixelRatio || 1;
+            let refresh = '60hz';
+            if (width >= 1440 || height >= 3200) refresh = '120hz';
+            else if (width >= 1080 || height >= 2400) refresh = '90-120hz';
+            const display = refresh + ', ' + Math.round(width * ratio) + 'x' + Math.round(height * ratio);
+
+            document.getElementById('specAndroid').textContent = androidVer;
+            document.getElementById('specModel').textContent = model;
+            document.getElementById('specBrand').textContent = brand;
+            document.getElementById('specABI').textContent = abi;
+            document.getElementById('specKernel').textContent = 'N/A';
+            document.getElementById('specDisplay').textContent = display;
+        }
+
+        window.addEventListener('DOMContentLoaded', detectDevice);
+
+        function openSidebar() {
+            document.getElementById('sidebarOverlay').classList.add('active');
+            document.getElementById('sidebar').classList.add('active');
+        }
+        function closeSidebar() {
+            document.getElementById('sidebarOverlay').classList.remove('active');
+            document.getElementById('sidebar').classList.remove('active');
+        }
+
+        async function pasteKey() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('keyInput').value = text;
+                showToast('Key ditempel!');
+            } catch(e) {
+                showToast('Tidak dapat menempel');
+            }
+        }
+
+        function login() {
+            const key = document.getElementById('keyInput').value.trim();
+            if (!key) { showToast('Masukkan key terlebih dahulu!'); return; }
+            if (key === 'REZYXKEY') {
+                userExpiry = 'Infinity';
+                userName = 'ADMIN GANTENG';
+            } else {
+                const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+                userExpiry = tomorrow.toLocaleDateString();
+                userName = 'User_' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            }
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('menuPage').classList.add('active');
+            document.getElementById('profileExp').textContent = userExpiry;
+            document.getElementById('profileUser').textContent = userName;
+            showToast('Login berhasil!');
+        }
+
+        function showGetKey() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('getkeyPage').classList.add('active');
+            currentStep = 0;
+            updateStep();
+        }
+        function backToLogin() {
+            document.getElementById('getkeyPage').classList.remove('active');
+            document.getElementById('loginPage').style.display = 'flex';
+        }
+        function updateStep() {
+            const dots = document.querySelectorAll('.step-dot');
+            dots.forEach(function(d, i) { d.classList.toggle('active', i <= currentStep); });
+            const stepText = document.getElementById('stepText');
+            const stepLink = document.getElementById('stepLink');
+            const keyResult = document.getElementById('keyResult');
+
+            if (currentStep < 5) {
+                stepText.textContent = stepData[currentStep].text;
+                stepLink.href = stepData[currentStep].link;
+                stepLink.textContent = 'CLICK';
+                stepLink.style.display = 'inline-block';
+                keyResult.style.display = 'none';
+            } else {
+                const key = 'REZY-' + Math.random().toString(36).substr(2, 4).toUpperCase() + '-' + Math.random().toString(36).substr(2, 4).toUpperCase();
+                document.getElementById('generatedKey').textContent = key;
+                stepText.textContent = 'Key berhasil dibuat!';
+                stepText.style.color = 'var(--primary)'; stepText.style.fontWeight = 'bold';
+                stepText.style.fontSize = '16px';
+                stepLink.style.display = 'none';
+                keyResult.style.display = 'flex';
+            }
+        }
+
+        function autoNextStep() {
+            setTimeout(function() {
+                if (currentStep < 5) {
+                    currentStep++;
+                    updateStep();
+                }
+            }, 500);
+        }
+        function copyKey() {
+            const key = document.getElementById('generatedKey').textContent;
+            navigator.clipboard.writeText(key).then(function() { showToast('Key disalin!'); });
+        }
+
+        function showPage(page) {
+            ['menu', 'profile', 'settings'].forEach(function(p) {
+                document.getElementById(p + 'Page').classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+            document.getElementById(page + 'Page').classList.add('active');
+            const navItems = document.querySelectorAll('.bottom-nav');
+            navItems.forEach(function(nav) {
+                nav.querySelectorAll('.nav-item').forEach(function(item, idx) {
+                    const pages = ['menu', 'profile', 'settings'];
+                    if (pages[idx] === page) item.classList.add('active');
+                    else item.classList.remove('active');
+                });
+            });
+        }
+
+        function toggle(el) { el.classList.toggle('active'); }
+
+        function copyHWID() {
+            navigator.clipboard.writeText('bff62af2b65c35288b3f4e03a40feb7d').then(function() { showToast('HWID disalin!'); });
+        }
+
+        function activateColor(row, color) {
+            document.querySelectorAll('.color-row-toggle').forEach(function(t) { t.classList.remove('active'); });
+            row.querySelector('.color-row-toggle').classList.add('active');
+            document.documentElement.style.setProperty('--primary', color);
+            if (isRainbow) {
+                isRainbow = false;
+                document.body.classList.remove('rainbow-active');
+            }
+            showToast('Warna diubah!');
+        }
+
+        function activateRainbow(row) {
+            document.querySelectorAll('.color-row-toggle').forEach(function(t) { t.classList.remove('active'); });
+            row.querySelector('.color-row-toggle').classList.add('active');
+            isRainbow = true;
+            document.body.classList.add('rainbow-active');
+            showToast('Rainbow mode aktif!');
+        }
+
+        function setLanguage(lang, btn) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(function(b) { b.classList.remove('selected'); });
+            btn.classList.add('selected');
+            const t = translations[lang];
+            document.querySelectorAll('[data-key]').forEach(function(el) {
+                const key = el.getAttribute('data-key');
+                if (t[key]) el.textContent = t[key];
+            });
+            document.querySelectorAll('[data-key-placeholder]').forEach(function(el) {
+                const key = el.getAttribute('data-key-placeholder');
+                if (t[key]) el.placeholder = t[key];
+            });
+            showToast('Bahasa diubah!');
+        }
+
+        function openGroupPopup() {
+            document.getElementById('groupPopupOverlay').classList.add('active');
+            document.getElementById('groupPopup').classList.add('active');
+        }
+        function closeGroupPopup() {
+            document.getElementById('groupPopupOverlay').classList.remove('active');
+            document.getElementById('groupPopup').classList.remove('active');
+        }
+        function openChannelPopup() {
+            document.getElementById('channelPopupOverlay').classList.add('active');
+            document.getElementById('channelPopup').classList.add('active');
+        }
+        function closeChannelPopup() {
+            document.getElementById('channelPopupOverlay').classList.remove('active');
+            document.getElementById('channelPopup').classList.remove('active');
+        }
+
+        let currentPopupType = '';
+
+        function openGroupMenu() {
+            currentPopupType = 'group';
+            document.getElementById('popupTitle').textContent = 'GROUP';
+            document.getElementById('popupBtn1').onclick = function() { window.open('https://t.me/RezyClin', '_blank'); closePopupMenu(); };
+            document.getElementById('popupBtn2').onclick = function() { window.open('https://chat.whatsapp.com/FMSwYzZBjhB5idmWZsN6iH?s=cl&p=a&mlu=1', '_blank'); closePopupMenu(); };
+            document.getElementById('popupOverlay').classList.add('active');
+            document.getElementById('popupMenu').classList.add('active');
+        }
+
+        function openChannelMenu() {
+            currentPopupType = 'channel';
+            document.getElementById('popupTitle').textContent = 'CHANNEL';
+            document.getElementById('popupBtn1').onclick = function() { window.open('https://t.me/RezyClin', '_blank'); closePopupMenu(); };
+            document.getElementById('popupBtn2').onclick = function() { window.open('https://whatsapp.com/channel/0029Vb85JssHAdNPV7PYbp0M', '_blank'); closePopupMenu(); };
+            document.getElementById('popupOverlay').classList.add('active');
+            document.getElementById('popupMenu').classList.add('active');
+        }
+
+        function closePopupMenu() {
+            document.getElementById('popupOverlay').classList.remove('active');
+            document.getElementById('popupMenu').classList.remove('active');
+        }
+
+        let shizukuActivated = false;
+
+        function showShizukuModal() {
+            if (shizukuActivated) {
+                // Already activated, show success
+                document.getElementById('connStatus').textContent = 'Connected';
+                document.getElementById('connStatus').style.color = '#00ff00';
+                document.getElementById('connDetail').textContent = 'Shizuku connected (ADB)';
+                document.getElementById('connBox').style.borderLeftColor = '#00ff00';
+                showToast('Shizuku berhasil terhubung!');
+            } else {
+                document.getElementById('shizukuOverlay').classList.add('active');
+            }
+        }
+
+        function closeShizukuModal(e) {
+            if (!e || e.target.id === 'shizukuOverlay') {
+                document.getElementById('shizukuOverlay').classList.remove('active');
+            }
+        }
+
+        function activateShizuku() {
+            shizukuActivated = true;
+            document.getElementById('shizukuOverlay').classList.remove('active');
+            document.getElementById('connStatus').textContent = 'Connected';
+            document.getElementById('connStatus').style.color = '#00ff00';
+            document.getElementById('connDetail').textContent = 'Shizuku connected (ADB)';
+            document.getElementById('connBox').style.borderLeftColor = '#00ff00';
+            showToast('Shizuku berhasil terhubung!');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(function() { toast.classList.remove('show'); }, 2000);
+        }
+    </script>
+</body>
+</html>
